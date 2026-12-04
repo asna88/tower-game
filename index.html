@@ -516,23 +516,42 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        // AUTO-TEST: Run once after 2 seconds
-        setTimeout(() => {
-            console.log('=== AUTO-TEST START ===');
-            console.log('Player initial: x=' + player.position.x.toFixed(1) + ', z=' + player.position.z.toFixed(1));
+        // ULTIMATE DIAGNOSTIC TEST
+        let diagFrame = 0;
+        const originalRender = renderer.render.bind(renderer);
 
-            // Move to x=350 (should clip to 250)
-            player.position.x = 350;
-            player.velocity.x = 0;
-            player.velocity.z = 0;
-            console.log('Set player.x = 350');
-            console.log('After clip: player.x = ' + player.position.x.toFixed(1));
-            console.log('Wall clipping: ' + (player.position.x <= 250 ? 'WORKS' : 'FAIL'));
+        renderer.render = function(scene, cam) {
+            diagFrame++;
 
-            // Reset
-            player.position.x = 0;
-            player.position.z = 0;
-        }, 2000);
+            // Test at frame 120
+            if (diagFrame === 120) {
+                console.log('='.repeat(70));
+                console.log('COLLISION SYSTEM DIAGNOSTIC');
+                console.log('='.repeat(70));
+                console.log('Forcing player movement test...');
+
+                // Record initial
+                const initX = player.position.x;
+                const initZ = player.position.z;
+
+                // Set velocity towards wall
+                player.velocity.x = 10;
+                player.velocity.z = 10;
+
+                console.log('Initial: x=' + initX.toFixed(1) + ', z=' + initZ.toFixed(1));
+                console.log('Set velocity: vx=10, vz=10');
+            }
+
+            if (diagFrame === 150) {
+                console.log('After 30 frames of movement:');
+                console.log('  x=' + player.position.x.toFixed(1));
+                console.log('  z=' + player.position.z.toFixed(1));
+                console.log('  x clipped correctly? ' + (player.position.x <= 250 ? 'YES' : 'NO'));
+                console.log('='.repeat(70));
+            }
+
+            return originalRender(scene, cam);
+        };
 
         animate();
     </script>
