@@ -131,24 +131,7 @@
         ground.receiveShadow = true;
         scene.add(ground);
 
-        // Väggar runt om
-        const wallHeight = 100;
-        const wallThickness = 5;
-        const mapSize = 400;
-        const walls = [];
-
-        function createWall(x, z, width, depth) {
-            const wallGeom = new THREE.BoxGeometry(width, wallHeight, depth);
-            const wallMat = new THREE.MeshPhongMaterial({ color: 0x8B4513 });
-            const wall = new THREE.Mesh(wallGeom, wallMat);
-            wall.position.set(x, wallHeight / 2, z);
-            wall.castShadow = true;
-            wall.receiveShadow = true;
-            scene.add(wall);
-            walls.push({ x, z, width, depth });
-        }
-
-        // Väggorna är borttagna - clipping-systemet förhindrar att spelaren går för långt
+        // Väggar är HELT borttagna - bara clipping-systemet
 
         // Torn
         const towers = [];
