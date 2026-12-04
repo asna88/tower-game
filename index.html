@@ -175,7 +175,8 @@
 
             towers.push({
                 position: new THREE.Vector3(x, height / 2, z),
-                size: { x: 7.5, y: height, z: 7.5 }
+                size: { x: 7.5, y: height, z: 7.5 },
+                platformTop: height + 1
             });
         }
 
@@ -406,12 +407,13 @@
                 const sy = tower.size.y / 2;
                 const sz = tower.size.z;
                 const towerTop = ty + sy;
+                const platformTop = tower.platformTop;
 
-                // Checka landing på topp FÖRE rörelse - looser villkor
+                // Checka landing på PLATTFORM FÖRE rörelse
                 if (Math.abs(testPos.x - tx) < sx && Math.abs(testPos.z - tz) < sz) {
-                    if (testPos.y < towerTop + 0.5 && testPos.y > towerTop - 3 && player.velocity.y <= 0) {
+                    if (testPos.y < platformTop + 1 && testPos.y > platformTop - 2 && player.velocity.y <= 0) {
                         shouldLand = true;
-                        landingHeight = towerTop;
+                        landingHeight = platformTop;
                     }
                 }
 
@@ -439,6 +441,13 @@
             if (testPos.z < -mapBoundary) testPos.z = -mapBoundary;
 
             player.position.copy(testPos);
+
+            // Extra vägg-clipping för nuvarande position (säkerhet)
+            const mapBoundary2 = 350;
+            if (player.position.x > mapBoundary2) player.position.x = mapBoundary2;
+            if (player.position.x < -mapBoundary2) player.position.x = -mapBoundary2;
+            if (player.position.z > mapBoundary2) player.position.z = mapBoundary2;
+            if (player.position.z < -mapBoundary2) player.position.z = -mapBoundary2;
 
             // Landing på torn
             if (shouldLand) {
