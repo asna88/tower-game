@@ -425,13 +425,15 @@
                 const tx = tower.position.x;
                 const ty = tower.position.y;
                 const tz = tower.position.z;
-                const sx = tower.size.x + 1; // Öka collision-avstånd så man inte klippar in
+                const sx = tower.size.x; // Faktisk vägg-position
                 const sy = tower.size.y / 2;
-                const sz = tower.size.z + 1;
+                const sz = tower.size.z;
+                const sx_detect = sx + 1; // Detekterar längre bort
+                const sz_detect = sz + 1;
                 const towerTop = ty + sy;
 
                 if (testPos.y < towerTop && testPos.y >= ty - sy) {
-                    if (Math.abs(testPos.x - tx) < sx && Math.abs(testPos.z - tz) < sz) {
+                    if (Math.abs(testPos.x - tx) < sx_detect && Math.abs(testPos.z - tz) < sz_detect) {
                         const dx = Math.abs(testPos.x - tx);
                         const dz = Math.abs(testPos.z - tz);
                         if (dx < dz) {
