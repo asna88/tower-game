@@ -71,6 +71,7 @@
                 <div id="gravity-value" style="margin-top: 10px; font-size: 14px; opacity: 0.7;">0.015</div>
             </div>
             <button class="menu-btn" onclick="saveSettings();">Spara</button>
+            <button class="menu-btn" onclick="clearData();" style="background: #FF6B6B;">Rensa Data</button>
             <button class="menu-btn" onclick="document.getElementById('menu-settings').style.display='none'; document.getElementById('menu-main').style.display='block';">Tillbaka</button>
         </div>
     </div>
@@ -283,6 +284,14 @@
                 alert('✓ Inställningar sparade!\n\nJumpForce: ' + jumpValue + '\nGravitation: ' + gravityValue);
             } catch (e) {
                 alert('Fel vid sparning: ' + e.message);
+            }
+        }
+
+        // Rensa localStorage
+        function clearData() {
+            if (confirm('Rensa all sparad data? (inställningar återsätts till default)')) {
+                localStorage.clear();
+                location.reload();
             }
         }
 
