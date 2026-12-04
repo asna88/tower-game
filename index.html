@@ -445,7 +445,7 @@
             });
 
             // Vägg-clipping - klipp innan väggarna vid ±410
-            const mapBoundary = 390;
+            const mapBoundary = 408;
             if (testPos.x > mapBoundary) { testPos.x = mapBoundary; }
             if (testPos.x < -mapBoundary) { testPos.x = -mapBoundary; }
             if (testPos.z > mapBoundary) { testPos.z = mapBoundary; }
@@ -454,7 +454,7 @@
             player.position.copy(testPos);
 
             // Extra vägg-clipping
-            const mapBoundary2 = 390;
+            const mapBoundary2 = 408;
             if (player.position.x > mapBoundary2) player.position.x = mapBoundary2;
             if (player.position.x < -mapBoundary2) player.position.x = -mapBoundary2;
             if (player.position.z > mapBoundary2) player.position.z = mapBoundary2;
