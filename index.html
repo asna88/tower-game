@@ -424,16 +424,9 @@
                 if (py >= ty - sy && py <= ty + sy) {
                     // Är spelaren inom tornets X-Z område?
                     if (Math.abs(px - tx) < sx && Math.abs(pz - tz) < sz) {
-                        // Horisontell kollision - skjut ut
-                        const dx = Math.abs(px - tx);
-                        const dz = Math.abs(pz - tz);
-                        if (dx < dz) {
-                            player.position.x = px > tx ? tx + sx + 0.3 : tx - sx - 0.3;
-                        } else {
-                            player.position.z = pz > tz ? tz + sz + 0.3 : tz - sz - 0.3;
-                        }
-                        player.velocity.x *= 0.5;
-                        player.velocity.z *= 0.5;
+                        // Horisontell kollision - stoppa rörelse
+                        player.velocity.x = 0;
+                        player.velocity.z = 0;
                     }
                 }
 
