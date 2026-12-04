@@ -399,6 +399,26 @@
             let shouldLand = false;
             let landingHeight = 0;
 
+            // Två-stegs approach: först landing, sedan horisontell
+            towers.forEach(tower => {
+                const tx = tower.position.x;
+                const ty = tower.position.y;
+                const tz = tower.position.z;
+                const sx = tower.size.x;
+                const sy = tower.size.y / 2;
+                const sz = tower.size.z;
+                const platformTop = tower.platformTop;
+
+                // Landing: VERY loose villkor - fånga längre fall
+                if (Math.abs(testPos.x - tx) < sx && Math.abs(testPos.z - tz) < sz) {
+                    if (testPos.y <= platformTop + 1 && testPos.y >= platformTop - 5 && player.velocity.y <= 0) {
+                        shouldLand = true;
+                        landingHeight = platformTop;
+                    }
+                }
+            });
+
+            // Horisontell kollision SEPARAT - efter landing check
             towers.forEach(tower => {
                 const tx = tower.position.x;
                 const ty = tower.position.y;
@@ -407,17 +427,7 @@
                 const sy = tower.size.y / 2;
                 const sz = tower.size.z;
                 const towerTop = ty + sy;
-                const platformTop = tower.platformTop;
 
-                // Checka landing på PLATTFORM FÖRE rörelse
-                if (Math.abs(testPos.x - tx) < sx && Math.abs(testPos.z - tz) < sz) {
-                    if (testPos.y < platformTop + 1 && testPos.y > platformTop - 2 && player.velocity.y <= 0) {
-                        shouldLand = true;
-                        landingHeight = platformTop;
-                    }
-                }
-
-                // Horisontell kollision - bara om man är INNE i torn (inte på toppen)
                 if (testPos.y < towerTop && testPos.y >= ty - sy) {
                     if (Math.abs(testPos.x - tx) < sx && Math.abs(testPos.z - tz) < sz) {
                         const dx = Math.abs(testPos.x - tx);
