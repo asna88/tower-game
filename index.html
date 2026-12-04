@@ -326,7 +326,7 @@
 
             // Gravitation & damping
             player.velocity.y -= 0.015;
-            player.velocity.y *= 0.98;  // Y-damping för att förhindra oändlig höjd
+            player.velocity.y *= 0.99;  // Y-damping för att förhindra oändlig höjd (mindre aggressiv)
             player.velocity.x *= 0.95;
             player.velocity.z *= 0.95;
 
