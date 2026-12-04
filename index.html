@@ -445,17 +445,17 @@
                 }
             });
 
-            // Vägg-gränser - clipp MYCKET långt innan väggarna vid ±400
-            const mapBoundary = 250;
-            if (testPos.x > mapBoundary) { testPos.x = mapBoundary; console.log(`WALL CLIP X: ${testPos.x}`); }
-            if (testPos.x < -mapBoundary) { testPos.x = -mapBoundary; console.log(`WALL CLIP X: ${testPos.x}`); }
-            if (testPos.z > mapBoundary) { testPos.z = mapBoundary; console.log(`WALL CLIP Z: ${testPos.z}`); }
-            if (testPos.z < -mapBoundary) { testPos.z = -mapBoundary; console.log(`WALL CLIP Z: ${testPos.z}`); }
+            // Vägg-gränser - clipp LÅNGT innan väggarna vid ±400 (sätt till 380 för att förhindra culling)
+            const mapBoundary = 380;
+            if (testPos.x > mapBoundary) { testPos.x = mapBoundary; }
+            if (testPos.x < -mapBoundary) { testPos.x = -mapBoundary; }
+            if (testPos.z > mapBoundary) { testPos.z = mapBoundary; }
+            if (testPos.z < -mapBoundary) { testPos.z = -mapBoundary; }
 
             player.position.copy(testPos);
 
-            // Extra vägg-clipping för nuvarande position (säkerhet)
-            const mapBoundary2 = 250;
+            // Extra vägg-clipping för nuvarande position
+            const mapBoundary2 = 380;
             if (player.position.x > mapBoundary2) player.position.x = mapBoundary2;
             if (player.position.x < -mapBoundary2) player.position.x = -mapBoundary2;
             if (player.position.z > mapBoundary2) player.position.z = mapBoundary2;
