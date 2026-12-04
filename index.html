@@ -142,6 +142,7 @@
             wall.castShadow = true;
             wall.receiveShadow = true;
             scene.add(wall);
+            walls.push({ x, z, width, depth }); // VIKTIGT: Lagra vägg-data för kollision!
         }
 
         createWall(0, mapSize, 800, wallThickness);  // Vägg bak
