@@ -407,53 +407,41 @@
                 player.isJumping = false;
             }
 
-            // Tornkollision - massiva torn med hårt boundary
+            // Tornkollision - enkel AABB collision
             towers.forEach(tower => {
-                const towerHalfHeight = tower.size.y / 2;
-                const towerMinY = tower.position.y - towerHalfHeight;
-                const towerMaxY = tower.position.y + towerHalfHeight;
-                const playerRadius = 0.5;
+                const tx = tower.position.x;
+                const ty = tower.position.y;
+                const tz = tower.position.z;
+                const sx = tower.size.x;
+                const sy = tower.size.y / 2;
+                const sz = tower.size.z;
 
-                const dx = player.position.x - tower.position.x;
-                const dz = player.position.z - tower.position.z;
+                const px = player.position.x;
+                const py = player.position.y;
+                const pz = player.position.z;
 
-                const towerRadiusX = tower.size.x + playerRadius;
-                const towerRadiusZ = tower.size.z + playerRadius;
-
-                // Checka horisontell kollision
-                if (player.position.y > towerMinY - 1 && player.position.y < towerMaxY) {
-                    // Hårt boundary - ingen kan forcera sig igenom
-                    // Collision på X-axeln
-                    if (Math.abs(dz) < towerRadiusZ) {
-                        if (dx > -towerRadiusX && dx < towerRadiusX) {
-                            if (dx > 0) {
-                                player.position.x = tower.position.x + towerRadiusX;
-                                player.velocity.x = 0;
-                            } else {
-                                player.position.x = tower.position.x - towerRadiusX;
-                                player.velocity.x = 0;
-                            }
+                // Är spelaren inom tornets Y-höjd?
+                if (py >= ty - sy && py <= ty + sy) {
+                    // Är spelaren inom tornets X-Z område?
+                    if (Math.abs(px - tx) < sx && Math.abs(pz - tz) < sz) {
+                        // Horisontell kollision - skjut ut
+                        const dx = Math.abs(px - tx);
+                        const dz = Math.abs(pz - tz);
+                        if (dx < dz) {
+                            player.position.x = px > tx ? tx + sx + 0.3 : tx - sx - 0.3;
+                        } else {
+                            player.position.z = pz > tz ? tz + sz + 0.3 : tz - sz - 0.3;
                         }
-                    }
-
-                    // Collision på Z-axeln
-                    if (Math.abs(dx) < towerRadiusX) {
-                        if (dz > -towerRadiusZ && dz < towerRadiusZ) {
-                            if (dz > 0) {
-                                player.position.z = tower.position.z + towerRadiusZ;
-                                player.velocity.z = 0;
-                            } else {
-                                player.position.z = tower.position.z - towerRadiusZ;
-                                player.velocity.z = 0;
-                            }
-                        }
+                        player.velocity.x *= 0.5;
+                        player.velocity.z *= 0.5;
                     }
                 }
 
-                // Vertikal kollision (topp av torn)
-                if (Math.abs(dx) < tower.size.x && Math.abs(dz) < tower.size.z) {
-                    if (player.position.y <= towerMaxY && player.position.y >= towerMinY && player.velocity.y <= 0) {
-                        player.position.y = towerMaxY;
+                // Vertikal kollision - landa på topp
+                if (Math.abs(px - tx) < sx && Math.abs(pz - tz) < sz && player.velocity.y <= 0) {
+                    const towerTop = ty + sy;
+                    if (py < towerTop + 1 && py >= towerTop - 1) {
+                        player.position.y = towerTop;
                         player.velocity.y = 0;
                         player.onGround = true;
                     }
@@ -461,7 +449,7 @@
             });
 
             // Vägg-gränser - kan inte gå utanför mappen
-            const mapBoundary = 385;
+            const mapBoundary = 380;
             if (player.position.x > mapBoundary) player.position.x = mapBoundary;
             if (player.position.x < -mapBoundary) player.position.x = -mapBoundary;
             if (player.position.z > mapBoundary) player.position.z = mapBoundary;
