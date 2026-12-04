@@ -58,7 +58,17 @@
             <div style="margin: 20px 0; text-align: left;">
                 <label for="rotation-slider" style="display: block; margin-bottom: 10px;">Vänd hastighet:</label>
                 <input type="range" id="rotation-slider" min="1" max="100" step="1" value="1" style="width: 100%;">
-                <div id="rotation-value" style="margin-top: 10px; font-size: 14px; opacity: 0.7;">5.00</div>
+                <div id="rotation-value" style="margin-top: 10px; font-size: 14px; opacity: 0.7;">1.00</div>
+            </div>
+            <div style="margin: 20px 0; text-align: left;">
+                <label for="jump-slider" style="display: block; margin-bottom: 10px;">Hopphöjd:</label>
+                <input type="range" id="jump-slider" min="0.1" max="2" step="0.1" value="0.8" style="width: 100%;">
+                <div id="jump-value" style="margin-top: 10px; font-size: 14px; opacity: 0.7;">0.8</div>
+            </div>
+            <div style="margin: 20px 0; text-align: left;">
+                <label for="gravity-slider" style="display: block; margin-bottom: 10px;">Gravitation:</label>
+                <input type="range" id="gravity-slider" min="0.001" max="0.05" step="0.001" value="0.015" style="width: 100%;">
+                <div id="gravity-value" style="margin-top: 10px; font-size: 14px; opacity: 0.7;">0.015</div>
             </div>
             <button class="menu-btn" onclick="saveSettings();">Spara</button>
             <button class="menu-btn" onclick="document.getElementById('menu-settings').style.display='none'; document.getElementById('menu-main').style.display='block';">Tillbaka</button>
@@ -223,6 +233,9 @@
             onGround: false
         };
 
+        // Gravity
+        let gravity = 0.015;
+
         // Inställningar
         let rotationSensitivity = 0.00002;
 
@@ -234,27 +247,37 @@
 
         // Ladda sparade inställningar
         function loadSettings() {
-            const saved = localStorage.getItem('rotationSensitivity');
-            const sliderValue = saved ? parseFloat(saved) : 1;  // Default till 1 om ingenting sparad
-            document.getElementById('rotation-slider').value = sliderValue;
-            rotationSensitivity = getSensitivityFromSlider(sliderValue);
-            document.getElementById('rotation-value').textContent = sliderValue.toFixed(2);
+            const rotSaved = localStorage.getItem('rotationSensitivity');
+            const rotValue = rotSaved ? parseFloat(rotSaved) : 1;
+            document.getElementById('rotation-slider').value = rotValue;
+            rotationSensitivity = getSensitivityFromSlider(rotValue);
+            document.getElementById('rotation-value').textContent = rotValue.toFixed(2);
+
+            const jumpSaved = localStorage.getItem('jumpForce');
+            const jumpValue = jumpSaved ? parseFloat(jumpSaved) : 0.8;
+            document.getElementById('jump-slider').value = jumpValue;
+            player.jumpForce = jumpValue;
+            document.getElementById('jump-value').textContent = jumpValue.toFixed(1);
+
+            const gravitySaved = localStorage.getItem('gravityValue');
+            const gravityValue = gravitySaved ? parseFloat(gravitySaved) : 0.015;
+            document.getElementById('gravity-slider').value = gravityValue;
+            gravity = gravityValue;
+            document.getElementById('gravity-value').textContent = gravityValue.toFixed(3);
         }
 
         // Spara inställningar
         function saveSettings() {
-            const sliderValue = document.getElementById('rotation-slider').value;
+            const rotValue = document.getElementById('rotation-slider').value;
+            const jumpValue = document.getElementById('jump-slider').value;
+            const gravityValue = document.getElementById('gravity-slider').value;
             try {
-                localStorage.setItem('rotationSensitivity', sliderValue);
-                // Verifiera att det sparades
-                const test = localStorage.getItem('rotationSensitivity');
-                if (test === sliderValue) {
-                    alert('Inställningar sparade! ✓');
-                } else {
-                    alert('Kunde inte spara - localStorage stöds inte i denna miljö.');
-                }
+                localStorage.setItem('rotationSensitivity', rotValue);
+                localStorage.setItem('jumpForce', jumpValue);
+                localStorage.setItem('gravityValue', gravityValue);
+                alert('✓ Inställningar sparade!\n\nJumpForce: ' + jumpValue + '\nGravitation: ' + gravityValue);
             } catch (e) {
-                alert('Fel vid sparning: ' + e.message + '\n\nTips: Öppna spelet från GitHub Pages eller en webbserver för att spara inställningar.');
+                alert('Fel vid sparning: ' + e.message);
             }
         }
 
@@ -265,6 +288,20 @@
             const sliderValue = parseFloat(e.target.value);
             rotationSensitivity = getSensitivityFromSlider(sliderValue);
             document.getElementById('rotation-value').textContent = sliderValue.toFixed(2);
+        });
+
+        // Jump slider
+        document.getElementById('jump-slider').addEventListener('input', (e) => {
+            const jumpValue = parseFloat(e.target.value);
+            player.jumpForce = jumpValue;
+            document.getElementById('jump-value').textContent = jumpValue.toFixed(1);
+        });
+
+        // Gravity slider
+        document.getElementById('gravity-slider').addEventListener('input', (e) => {
+            const gravityValue = parseFloat(e.target.value);
+            gravity = gravityValue;
+            document.getElementById('gravity-value').textContent = gravityValue.toFixed(3);
         });
 
         // Input
@@ -323,7 +360,7 @@
             if (keys['d']) player.velocity.add(right.multiplyScalar(moveSpeed));
 
             // Gravitation & damping
-            player.velocity.y -= 0.015;
+            player.velocity.y -= gravity;
             player.velocity.y *= 0.99;  // Y-damping för att förhindra oändlig höjd (mindre aggressiv)
             player.velocity.x *= 0.95;
             player.velocity.z *= 0.95;
