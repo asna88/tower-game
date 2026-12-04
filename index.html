@@ -235,12 +235,10 @@
         // Ladda sparade inställningar
         function loadSettings() {
             const saved = localStorage.getItem('rotationSensitivity');
-            if (saved) {
-                const sliderValue = parseFloat(saved);
-                document.getElementById('rotation-slider').value = sliderValue;
-                rotationSensitivity = getSensitivityFromSlider(sliderValue);
-                document.getElementById('rotation-value').textContent = sliderValue.toFixed(2);
-            }
+            const sliderValue = saved ? parseFloat(saved) : 1;  // Default till 1 om ingenting sparad
+            document.getElementById('rotation-slider').value = sliderValue;
+            rotationSensitivity = getSensitivityFromSlider(sliderValue);
+            document.getElementById('rotation-value').textContent = sliderValue.toFixed(2);
         }
 
         // Spara inställningar
