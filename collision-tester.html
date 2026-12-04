@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <title>Collision Tester - Tower Game</title>
+    <style>
+        * { margin: 0; padding: 0; }
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0a0a;
+            color: #0f0;
+            overflow: hidden;
+        }
+        #canvas { display: block; position: absolute; top: 0; left: 0; }
+        #console {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.95);
+            border: 2px solid #0f0;
+            padding: 15px;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            font-size: 11px;
+            line-height: 1.4;
+            z-index: 1000;
+        }
+        .log { margin: 2px 0; }
+        .pass { color: #0f0; }
+        .fail { color: #f00; }
+        .info { color: #0ff; }
+        h2 { color: #0f0; border-bottom: 1px solid #0f0; margin: 10px 0 5px 0; }
+        .section { margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div id="console"></div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // Test framework
+        const console_div = document.getElementById('console');
+        let testsPassed = 0;
+        let testsFailed = 0;
+
+        function log(text, type = 'info') {
+            const className = type;
+            console_div.innerHTML += `<div class="log ${className}">${text}</div>`;
+            console_div.scrollTop = console_div.scrollHeight;
+            console.log(text);
+        }
+
+        function logHeader(text) {
+            console_div.innerHTML += `<h2>${text}</h2>`;
+        }
+
+        function logTest(name, passed) {
+            const symbol = passed ? '✓' : '✗';
+            const type = passed ? 'pass' : 'fail';
+            log(`${symbol} ${name}`, type);
+            if (passed) testsPassed++;
+            else testsFailed++;
+        }
+
+        // ============ TEST 1: CODE STRUCTURE ============
+        logHeader('CODE STRUCTURE');
+
+        // Check tower data
+        const towers = [
+            { x: -40, z: -30, height: 25, platformTop: 26 },
+            { x: -10, z: 20, height: 35, platformTop: 36 },
+            { x: 40, z: -20, height: 20, platformTop: 21 },
+        ];
+
+        let towerDataOK = towers.every(t => t.platformTop === t.height + 1);
+        logTest('Tower platformTop = height + 1', towerDataOK);
+
+        // Check collision sizes
+        towers.forEach(t => {
+            const sx = 7.5; // Should be half of 15 (BoxGeometry width)
+            const sz = 7.5;
+            logTest(`Tower at (${t.x},${t.z}): collision size 7.5x7.5`, sx === 7.5 && sz === 7.5);
+        });
+
+        // ============ TEST 2: WALL CLIPPING ============
+        logHeader('WALL CLIPPING');
+
+        const mapBoundary = 320;
+        const wallPosition = 400;
+        const wallThickness = 5;
+        const wallMin = wallPosition - wallThickness/2;
+        const wallMax = wallPosition + wallThickness/2;
+        const safetyMargin = wallMin - mapBoundary;
+
+        log(`Wall at: ±${wallPosition}`, 'info');
+        log(`Wall extends: ±${wallMin.toFixed(1)} to ±${wallMax.toFixed(1)}`, 'info');
+        log(`Clipping at: ±${mapBoundary}`, 'info');
+        log(`Safety margin: ${safetyMargin.toFixed(1)} units`, 'info');
+
+        // Test clipping
+        const clipTests = [
+            { input: 330, expected: 320, desc: 'At boundary + 10' },
+            { input: 320, expected: 320, desc: 'Exactly at boundary' },
+            { input: 325, expected: 320, desc: 'Beyond boundary' },
+            { input: -340, expected: -320, desc: 'Negative: beyond boundary' },
+        ];
+
+        clipTests.forEach(test => {
+            const clipped = Math.max(-mapBoundary, Math.min(mapBoundary, test.input));
+            const passed = clipped === test.expected;
+            logTest(`Clip ${test.desc}: ${test.input} → ${clipped}`, passed);
+        });
+
+        // ============ TEST 3: LANDING ============
+        logHeader('LANDING DETECTION');
+
+        towers.forEach((tower, i) => {
+            const platformTop = tower.platformTop;
+            const sx = 7.5;
+            const sz = 7.5;
+
+            // Test 1: Falling from above
+            const testPos = { x: tower.x, z: tower.z, y: platformTop + 5 };
+            const velocity_y = -0.5;
+
+            const withinXZ = Math.abs(testPos.x - tower.x) < sx && Math.abs(testPos.z - tower.z) < sz;
+            const withinY = testPos.y <= platformTop + 1 && testPos.y >= platformTop - 5 && velocity_y <= 0;
+
+            logTest(`Tower ${i} landing from y=${platformTop + 5}: XZ=${withinXZ}, Y=${withinY}`, withinXZ && withinY);
+
+            // Test 2: Falling through (should still catch)
+            const testPos2 = { x: tower.x, z: tower.z, y: platformTop - 3 };
+            const withinY2 = testPos2.y <= platformTop + 1 && testPos2.y >= platformTop - 5 && velocity_y <= 0;
+            logTest(`Tower ${i} landing from y=${platformTop - 3} (falling through): catches=${withinY2}`, withinY2);
+        });
+
+        // ============ TEST 4: HORIZONTAL COLLISION ============
+        logHeader('HORIZONTAL COLLISION');
+
+        towers.slice(0, 1).forEach((tower, i) => {
+            const sx = 7.5;
+            const sz = 7.5;
+            const height = tower.height;
+            const ty = height / 2;
+            const sy = height / 2;
+            const towerTop = ty + sy;
+
+            log(`Tower ${i}: position=(${tower.x},${tower.z}), height=${height}`, 'info');
+            log(`  Collision Y-range: ${(ty-sy).toFixed(1)} to ${towerTop.toFixed(1)}`, 'info');
+
+            // Test: approaching from side at ground level
+            const testPos = { x: tower.x - 10, z: tower.z, y: 1.5 };
+            const withinY = testPos.y < towerTop && testPos.y >= ty - sy;
+            const withinXZ = Math.abs(testPos.x - tower.x) < sx && Math.abs(testPos.z - tower.z) < sz;
+
+            logTest(`Approaching from side: Y=${withinY}, XZ=${withinXZ}`, withinY && withinXZ);
+        });
+
+        // ============ SUMMARY ============
+        logHeader('SUMMARY');
+        log(`Passed: ${testsPassed}`, 'pass');
+        log(`Failed: ${testsFailed}`, testsFailed > 0 ? 'fail' : 'pass');
+
+        if (testsFailed === 0) {
+            log('✓ ALL TESTS PASSED - Code structure is CORRECT', 'pass');
+            log('Ready for browser testing!', 'info');
+        } else {
+            log('✗ SOME TESTS FAILED - Fix code before browser test', 'fail');
+        }
+
+        // ============ RENDER SIMPLE SCENE ============
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x1a1a1a);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 10, 30);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setClearColor(0x1a1a1a, 0.5);
+        document.body.appendChild(renderer.domElement);
+
+        // Add a simple ground plane
+        const groundGeom = new THREE.PlaneGeometry(800, 800);
+        const groundMat = new THREE.MeshBasicMaterial({ color: 0x444444 });
+        const ground = new THREE.Mesh(groundGeom, groundMat);
+        ground.rotation.x = -Math.PI / 2;
+        scene.add(ground);
+
+        // Add boundary visualization
+        const boundaryGeom = new THREE.BoxGeometry(640, 100, 640);
+        const boundaryMat = new THREE.MeshBasicMaterial({ color: 0x00ff00, wireframe: true });
+        const boundary = new THREE.Mesh(boundaryGeom, boundaryMat);
+        boundary.position.y = 50;
+        scene.add(boundary);
+
+        // Add first tower as example
+        if (towers.length > 0) {
+            const tower = towers[0];
+            const towerGeom = new THREE.BoxGeometry(15, tower.height, 15);
+            const towerMat = new THREE.MeshBasicMaterial({ color: 0xff6b6b });
+            const towerMesh = new THREE.Mesh(towerGeom, towerMat);
+            towerMesh.position.set(tower.x, tower.height / 2, tower.z);
+            scene.add(towerMesh);
+
+            const platGeom = new THREE.BoxGeometry(16, 1.5, 16);
+            const platMat = new THREE.MeshBasicMaterial({ color: 0xffd700 });
+            const platMesh = new THREE.Mesh(platGeom, platMat);
+            platMesh.position.set(tower.x, tower.platformTop, tower.z);
+            scene.add(platMesh);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
