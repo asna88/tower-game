@@ -138,7 +138,7 @@
 
         function createTower(x, z, height, color) {
             const geom = new THREE.BoxGeometry(15, height, 15);
-            const mat = new THREE.MeshPhongMaterial({ color });
+            const mat = new THREE.MeshPhongMaterial({ color, side: THREE.DoubleSide });
             const tower = new THREE.Mesh(geom, mat);
             tower.position.set(x, height / 2, z);
             tower.castShadow = true;
