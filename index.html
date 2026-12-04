@@ -236,6 +236,10 @@
         // Gravity
         let gravity = 0.015;
 
+        // Studs-tracking för progressiv höjd
+        let lastBouncedMat = null;
+        let consecutiveBounces = 0;
+
         // Inställningar
         let rotationSensitivity = 0.00002;
 
@@ -382,10 +386,27 @@
                 const dz = player.position.z - tower.position.z;
 
                 if (Math.abs(dx) < tower.size.x && Math.abs(dz) < tower.size.z && player.position.y > tower.position.y - 2) {
+                    // Vertikal kollision (topp av torn)
                     if (player.position.y <= tower.position.y + tower.size.y && player.velocity.y <= 0) {
                         player.position.y = tower.position.y + tower.size.y;
                         player.velocity.y = 0;
                         player.onGround = true;
+                    }
+                    // Horisontell kollision (kan inte springa igenom torn)
+                    if (player.position.y > tower.position.y && player.position.y < tower.position.y + tower.size.y) {
+                        if (Math.abs(dx) < Math.abs(dz)) {
+                            // Skjut ut från torn på X-axeln
+                            player.position.x = player.position.x > tower.position.x ?
+                                tower.position.x + tower.size.x :
+                                tower.position.x - tower.size.x;
+                        } else {
+                            // Skjut ut från torn på Z-axeln
+                            player.position.z = player.position.z > tower.position.z ?
+                                tower.position.z + tower.size.z :
+                                tower.position.z - tower.size.z;
+                        }
+                        player.velocity.x *= 0.5;
+                        player.velocity.z *= 0.5;
                     }
                 }
             });
@@ -397,7 +418,15 @@
 
                 if (Math.abs(dx) < mat.size.x && Math.abs(dz) < mat.size.z && player.position.y > mat.position.y - 1) {
                     if (player.position.y <= mat.position.y + mat.size.y && player.velocity.y <= 0) {
-                        player.velocity.y = mat.bounceForce;
+                        // Progressiv boost: +0.1 per studs på samma matta
+                        if (lastBouncedMat === mat) {
+                            consecutiveBounces++;
+                        } else {
+                            lastBouncedMat = mat;
+                            consecutiveBounces = 1;
+                        }
+                        const boostMultiplier = 1 + (consecutiveBounces - 1) * 0.1;
+                        player.velocity.y = mat.bounceForce * boostMultiplier;
                         player.onGround = true;
                     }
                 }
