@@ -139,14 +139,14 @@
 
         function createWall(x, z, width, depth) {
             const wallGeom = new THREE.BoxGeometry(width, wallHeight, depth);
-            const wallMat = new THREE.MeshPhongMaterial({ color: 0x8B4513 });
+            const wallMat = new THREE.MeshPhongMaterial({ color: 0x8B4513, side: THREE.DoubleSide });
             const wall = new THREE.Mesh(wallGeom, wallMat);
             wall.position.set(x, wallHeight / 2, z);
             wall.castShadow = true;
             wall.receiveShadow = true;
-            wall.frustumCulled = false; // FIX: Don't cull walls when camera is inside them
+            wall.frustumCulled = false;
             scene.add(wall);
-            walls.push({ x, z, width, depth }); // VIKTIGT: Lagra vägg-data för kollision!
+            walls.push({ x, z, width, depth });
         }
 
         createWall(0, mapSize, 800, wallThickness);  // Vägg bak
