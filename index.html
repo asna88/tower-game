@@ -103,7 +103,7 @@
         scene.background = new THREE.Color(0x87CEEB);
         scene.fog = new THREE.Fog(0x87CEEB, 1000, 2000);
 
-        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.5, 2000);
         camera.position.set(0, 2, 20);
 
         const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -515,43 +515,6 @@
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
-
-        // ULTIMATE DIAGNOSTIC TEST
-        let diagFrame = 0;
-        const originalRender = renderer.render.bind(renderer);
-
-        renderer.render = function(scene, cam) {
-            diagFrame++;
-
-            // Test at frame 120
-            if (diagFrame === 120) {
-                console.log('='.repeat(70));
-                console.log('COLLISION SYSTEM DIAGNOSTIC');
-                console.log('='.repeat(70));
-                console.log('Forcing player movement test...');
-
-                // Record initial
-                const initX = player.position.x;
-                const initZ = player.position.z;
-
-                // Set velocity towards wall
-                player.velocity.x = 10;
-                player.velocity.z = 10;
-
-                console.log('Initial: x=' + initX.toFixed(1) + ', z=' + initZ.toFixed(1));
-                console.log('Set velocity: vx=10, vz=10');
-            }
-
-            if (diagFrame === 150) {
-                console.log('After 30 frames of movement:');
-                console.log('  x=' + player.position.x.toFixed(1));
-                console.log('  z=' + player.position.z.toFixed(1));
-                console.log('  x clipped correctly? ' + (player.position.x <= 250 ? 'YES' : 'NO'));
-                console.log('='.repeat(70));
-            }
-
-            return originalRender(scene, cam);
-        };
 
         animate();
     </script>
