@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Torn Spel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+        #canvas {
+            display: block;
+            width: 100%;
+            height: 100vh;
+        }
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            font-size: 16px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            font-family: monospace;
+        }
+        #hud div {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="hud">
+        <div>WASD: Röra</div>
+        <div>SPACE: Hoppa</div>
+        <div>SHIFT: Sprinta</div>
+        <div id="pos">Pos: 0, 0, 0</div>
+        <div style="margin-top: 15px; font-size: 12px; opacity: 0.7;">ESC: Meny</div>
+        <div style="margin-top: 5px; font-size: 12px; opacity: 0.7;">ALT: Lås upp mus</div>
+    </div>
+
+    <div id="menu" style="display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0, 0, 0, 0.9); padding: 40px; border-radius: 15px; border: 3px solid #FFD700; text-align: center; color: white; min-width: 300px; z-index: 1000;">
+        <div id="menu-main">
+            <h1 style="margin-bottom: 30px; font-size: 32px;">MENY</h1>
+            <button class="menu-btn" onclick="document.getElementById('menu').style.display='none'; document.body.requestPointerLock();">Fortsätt</button>
+            <button class="menu-btn" onclick="document.getElementById('menu-main').style.display='none'; document.getElementById('menu-settings').style.display='block';">Inställningar</button>
+            <button class="menu-btn" onclick="window.location.reload();">Starta om</button>
+            <button class="menu-btn" onclick="window.close(); window.location.href='about:blank';">Avsluta</button>
+        </div>
+        <div id="menu-settings" style="display: none;">
+            <h1 style="margin-bottom: 30px; font-size: 32px;">INSTÄLLNINGAR</h1>
+            <div style="margin: 20px 0; text-align: left;">
+                <label for="rotation-slider" style="display: block; margin-bottom: 10px;">Vänd hastighet:</label>
+                <input type="range" id="rotation-slider" min="1" max="100" step="1" value="5" style="width: 100%;">
+                <div id="rotation-value" style="margin-top: 10px; font-size: 14px; opacity: 0.7;">5.00</div>
+            </div>
+            <button class="menu-btn" onclick="saveSettings();">Spara</button>
+            <button class="menu-btn" onclick="document.getElementById('menu-settings').style.display='none'; document.getElementById('menu-main').style.display='block';">Tillbaka</button>
+        </div>
+    </div>
+
+    <style>
+        .menu-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: #FFD700;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            color: black;
+            transition: all 0.3s;
+        }
+        .menu-btn:hover {
+            background: #FFF44F;
+            transform: scale(1.05);
+        }
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x87CEEB);
+        scene.fog = new THREE.Fog(0x87CEEB, 1000, 2000);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 2, 20);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        document.body.appendChild(renderer.domElement);
+
+        // Ljus
+        const light = new THREE.DirectionalLight(0xffffff, 1);
+        light.position.set(100, 100, 50);
+        light.castShadow = true;
+        light.shadow.mapSize.width = 2048;
+        light.shadow.mapSize.height = 2048;
+        scene.add(light);
+
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+
+        // Markplan
+        const groundGeom = new THREE.PlaneGeometry(800, 800);
+        const groundMat = new THREE.MeshLambertMaterial({ color: 0x90EE90 });
+        const ground = new THREE.Mesh(groundGeom, groundMat);
+        ground.rotation.x = -Math.PI / 2;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        // Väggar runt om
+        const wallHeight = 100;
+        const wallThickness = 5;
+        const mapSize = 400;
+
+        function createWall(x, z, width, depth) {
+            const wallGeom = new THREE.BoxGeometry(width, wallHeight, depth);
+            const wallMat = new THREE.MeshPhongMaterial({ color: 0x8B4513 });
+            const wall = new THREE.Mesh(wallGeom, wallMat);
+            wall.position.set(x, wallHeight / 2, z);
+            wall.castShadow = true;
+            wall.receiveShadow = true;
+            scene.add(wall);
+        }
+
+        createWall(0, mapSize, 800, wallThickness);  // Vägg bak
+        createWall(0, -mapSize, 800, wallThickness); // Vägg fram
+        createWall(mapSize, 0, wallThickness, 800);  // Vägg höger
+        createWall(-mapSize, 0, wallThickness, 800); // Vägg vänster
+
+        // Torn
+        const towers = [];
+
+        function createTower(x, z, height, color) {
+            const geom = new THREE.BoxGeometry(15, height, 15);
+            const mat = new THREE.MeshPhongMaterial({ color });
+            const tower = new THREE.Mesh(geom, mat);
+            tower.position.set(x, height / 2, z);
+            tower.castShadow = true;
+            tower.receiveShadow = true;
+            scene.add(tower);
+
+            // Plattform på toppen
+            const platGeom = new THREE.BoxGeometry(16, 1.5, 16);
+            const platMat = new THREE.MeshPhongMaterial({ color: 0xFFD700 });
+            const platform = new THREE.Mesh(platGeom, platMat);
+            platform.position.set(x, height + 1, z);
+            platform.castShadow = true;
+            platform.receiveShadow = true;
+            scene.add(platform);
+
+            towers.push({
+                position: new THREE.Vector3(x, height + 1, z),
+                size: { x: 8, y: 1, z: 8 }
+            });
+        }
+
+        createTower(-40, -30, 25, 0xFF6B6B);
+        createTower(-10, 20, 35, 0x4ECDC4);
+        createTower(40, -20, 20, 0xFFE66D);
+        createTower(15, 50, 30, 0xA8E6CF);
+        createTower(-80, 60, 28, 0xFF1493);
+        createTower(70, 40, 32, 0x00CED1);
+        createTower(-60, -60, 22, 0xFFD700);
+        createTower(50, -70, 26, 0x00FF7F);
+        createTower(-20, -80, 24, 0xFF69B4);
+        createTower(80, -20, 29, 0x1E90FF);
+        createTower(0, 100, 31, 0xFF8C00);
+        createTower(-100, 0, 27, 0x9370DB);
+
+        // Studsmattor
+        const bounceMats = [];
+
+        function createBounceMat(x, z) {
+            const geom = new THREE.BoxGeometry(12, 0.5, 12);
+            const mat = new THREE.MeshPhongMaterial({ color: 0x000000 });
+            const mesh = new THREE.Mesh(geom, mat);
+            mesh.position.set(x, 1, z);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            scene.add(mesh);
+
+            bounceMats.push({
+                mesh,
+                position: new THREE.Vector3(x, 1, z),
+                size: { x: 6, y: 0.5, z: 6 },
+                bounceForce: 12
+            });
+        }
+
+        createBounceMat(-50, 0);
+        createBounceMat(60, 10);
+        createBounceMat(0, -60);
+        createBounceMat(-20, 40);
+        createBounceMat(80, 60);
+        createBounceMat(-70, -50);
+        createBounceMat(30, 80);
+        createBounceMat(-90, 20);
+        createBounceMat(50, -80);
+        createBounceMat(-40, 70);
+        createBounceMat(70, -50);
+        createBounceMat(10, -100);
+
+        // Spelare
+        const player = {
+            position: new THREE.Vector3(0, 2, 0),
+            velocity: new THREE.Vector3(0, 0, 0),
+            speed: 0.01,
+            sprintSpeed: 0.02,
+            jumpForce: 0.8,
+            isJumping: false,
+            onGround: false
+        };
+
+        // Inställningar
+        let rotationSensitivity = 0.00002;
+
+        // Fortnite sensitivitetsmappning (exponentiell skala)
+        function getSensitivityFromSlider(sliderValue) {
+            const normalized = sliderValue / 100;
+            return Math.pow(normalized, 1.4) * 0.001;
+        }
+
+        // Ladda sparade inställningar
+        function loadSettings() {
+            const saved = localStorage.getItem('rotationSensitivity');
+            if (saved) {
+                const sliderValue = parseFloat(saved);
+                document.getElementById('rotation-slider').value = sliderValue;
+                rotationSensitivity = getSensitivityFromSlider(sliderValue);
+                document.getElementById('rotation-value').textContent = sliderValue.toFixed(2);
+            }
+        }
+
+        // Spara inställningar
+        function saveSettings() {
+            const sliderValue = document.getElementById('rotation-slider').value;
+            try {
+                localStorage.setItem('rotationSensitivity', sliderValue);
+                // Verifiera att det sparades
+                const test = localStorage.getItem('rotationSensitivity');
+                if (test === sliderValue) {
+                    alert('Inställningar sparade! ✓');
+                } else {
+                    alert('Kunde inte spara - localStorage stöds inte i denna miljö.');
+                }
+            } catch (e) {
+                alert('Fel vid sparning: ' + e.message + '\n\nTips: Öppna spelet från GitHub Pages eller en webbserver för att spara inställningar.');
+            }
+        }
+
+        loadSettings();
+
+        // Rotation slider
+        document.getElementById('rotation-slider').addEventListener('input', (e) => {
+            const sliderValue = parseFloat(e.target.value);
+            rotationSensitivity = getSensitivityFromSlider(sliderValue);
+            document.getElementById('rotation-value').textContent = sliderValue.toFixed(2);
+        });
+
+        // Input
+        const keys = {};
+        window.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
+            if (e.key === ' ') {
+                e.preventDefault();
+                if (player.onGround) {
+                    player.velocity.y = player.jumpForce;
+                    player.isJumping = true;
+                    player.onGround = false;
+                }
+            }
+            if (e.key === 'Escape') {
+                const menu = document.getElementById('menu');
+                if (menu.style.display === 'none') {
+                    menu.style.display = 'block';
+                    document.exitPointerLock?.();
+                } else {
+                    menu.style.display = 'none';
+                    document.body.requestPointerLock?.();
+                }
+            }
+            if (e.altKey) {
+                document.exitPointerLock?.();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+            if (!e.altKey && document.pointerLockElement !== document.body) {
+                document.body.requestPointerLock?.();
+            }
+        });
+
+        // HUD
+        const hudPos = document.getElementById('pos');
+
+        // Game loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const moveSpeed = keys['shift'] ? player.sprintSpeed : player.speed;
+
+            // Rörelse
+            const forward = new THREE.Vector3(0, 0, -1);
+            const right = new THREE.Vector3(1, 0, 0);
+
+            forward.applyAxisAngle(new THREE.Vector3(0, 1, 0), camera.rotation.y);
+            right.applyAxisAngle(new THREE.Vector3(0, 1, 0), camera.rotation.y);
+
+            if (keys['w']) player.velocity.add(forward.multiplyScalar(moveSpeed));
+            if (keys['s']) player.velocity.add(forward.multiplyScalar(-moveSpeed));
+            if (keys['a']) player.velocity.add(right.multiplyScalar(-moveSpeed));
+            if (keys['d']) player.velocity.add(right.multiplyScalar(moveSpeed));
+
+            // Gravitation
+            player.velocity.y -= 0.015;
+            player.velocity.x *= 0.95;
+            player.velocity.z *= 0.95;
+
+            // Uppdatera position
+            player.position.add(player.velocity);
+
+            // Markkollision
+            if (player.position.y <= 1.5) {
+                player.position.y = 1.5;
+                player.velocity.y = 0;
+                player.onGround = true;
+                player.isJumping = false;
+            }
+
+            // Tornkollision
+            towers.forEach(tower => {
+                const dx = player.position.x - tower.position.x;
+                const dz = player.position.z - tower.position.z;
+
+                if (Math.abs(dx) < tower.size.x && Math.abs(dz) < tower.size.z && player.position.y > tower.position.y - 2) {
+                    if (player.position.y <= tower.position.y + tower.size.y && player.velocity.y <= 0) {
+                        player.position.y = tower.position.y + tower.size.y;
+                        player.velocity.y = 0;
+                        player.onGround = true;
+                    }
+                }
+            });
+
+            // Studsmattorkollision
+            bounceMats.forEach(mat => {
+                const dx = player.position.x - mat.position.x;
+                const dz = player.position.z - mat.position.z;
+
+                if (Math.abs(dx) < mat.size.x && Math.abs(dz) < mat.size.z && player.position.y > mat.position.y - 1) {
+                    if (player.position.y <= mat.position.y + mat.size.y && player.velocity.y <= 0) {
+                        player.velocity.y = mat.bounceForce;
+                        player.onGround = true;
+                    }
+                }
+            });
+
+            // Kamera följer spelarens position
+            camera.position.x = player.position.x;
+            camera.position.y = player.position.y + 0.5;
+            camera.position.z = player.position.z;
+
+            // Musbelastning för kamera (enkel kontroll)
+            document.addEventListener('mousemove', (e) => {
+                if (document.pointerLockElement === document.body) {
+                    camera.rotation.order = 'YXZ';
+                    camera.rotation.y -= e.movementX * rotationSensitivity;
+                    camera.rotation.x -= e.movementY * rotationSensitivity;
+
+                    camera.rotation.x = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, camera.rotation.x));
+                }
+            });
+
+            document.body.addEventListener('click', () => {
+                document.body.requestPointerLock?.();
+            });
+
+            // HUD uppdatering
+            hudPos.textContent = `Pos: ${player.position.x.toFixed(1)}, ${player.position.y.toFixed(1)}, ${player.position.z.toFixed(1)}`;
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+    </script>
+</body>
+</html>
