@@ -148,10 +148,10 @@
             walls.push({ x, z, width, depth });
         }
 
-        createWall(0, 410, 800, wallThickness);  // Vägg bak
-        createWall(0, -410, 800, wallThickness); // Vägg fram
-        createWall(410, 0, wallThickness, 800);  // Vägg höger
-        createWall(-410, 0, wallThickness, 800); // Vägg vänster
+        createWall(0, 420, 800, wallThickness);  // Vägg bak
+        createWall(0, -420, 800, wallThickness); // Vägg fram
+        createWall(420, 0, wallThickness, 800);  // Vägg höger
+        createWall(-420, 0, wallThickness, 800); // Vägg vänster
 
         // Torn
         const towers = [];
@@ -444,8 +444,8 @@
                 }
             });
 
-            // Vägg-clipping - klipp innan väggarna vid ±410
-            const mapBoundary = 408;
+            // Vägg-clipping - klipp innan väggarna vid ±420
+            const mapBoundary = 418;
             if (testPos.x > mapBoundary) { testPos.x = mapBoundary; }
             if (testPos.x < -mapBoundary) { testPos.x = -mapBoundary; }
             if (testPos.z > mapBoundary) { testPos.z = mapBoundary; }
@@ -454,7 +454,7 @@
             player.position.copy(testPos);
 
             // Extra vägg-clipping
-            const mapBoundary2 = 408;
+            const mapBoundary2 = 418;
             if (player.position.x > mapBoundary2) player.position.x = mapBoundary2;
             if (player.position.x < -mapBoundary2) player.position.x = -mapBoundary2;
             if (player.position.z > mapBoundary2) player.position.z = mapBoundary2;
