@@ -139,20 +139,19 @@
 
         function createWall(x, z, width, depth) {
             const wallGeom = new THREE.BoxGeometry(width, wallHeight, depth);
-            const wallMat = new THREE.MeshPhongMaterial({ color: 0x8B4513, side: THREE.DoubleSide });
+            const wallMat = new THREE.MeshPhongMaterial({ color: 0x8B4513 });
             const wall = new THREE.Mesh(wallGeom, wallMat);
             wall.position.set(x, wallHeight / 2, z);
             wall.castShadow = true;
             wall.receiveShadow = true;
-            wall.frustumCulled = false;
             scene.add(wall);
             walls.push({ x, z, width, depth });
         }
 
-        createWall(0, mapSize, 800, wallThickness);  // Vägg bak
-        createWall(0, -mapSize, 800, wallThickness); // Vägg fram
-        createWall(mapSize, 0, wallThickness, 800);  // Vägg höger
-        createWall(-mapSize, 0, wallThickness, 800); // Vägg vänster
+        createWall(0, 410, 800, wallThickness);  // Vägg bak
+        createWall(0, -410, 800, wallThickness); // Vägg fram
+        createWall(410, 0, wallThickness, 800);  // Vägg höger
+        createWall(-410, 0, wallThickness, 800); // Vägg vänster
 
         // Torn
         const towers = [];
@@ -445,8 +444,8 @@
                 }
             });
 
-            // Vägg-gränser - clipp LÅNGT innan väggarna vid ±400 (sätt till 380 för att förhindra culling)
-            const mapBoundary = 380;
+            // Vägg-clipping - klipp innan väggarna vid ±410
+            const mapBoundary = 390;
             if (testPos.x > mapBoundary) { testPos.x = mapBoundary; }
             if (testPos.x < -mapBoundary) { testPos.x = -mapBoundary; }
             if (testPos.z > mapBoundary) { testPos.z = mapBoundary; }
@@ -454,8 +453,8 @@
 
             player.position.copy(testPos);
 
-            // Extra vägg-clipping för nuvarande position
-            const mapBoundary2 = 380;
+            // Extra vägg-clipping
+            const mapBoundary2 = 390;
             if (player.position.x > mapBoundary2) player.position.x = mapBoundary2;
             if (player.position.x < -mapBoundary2) player.position.x = -mapBoundary2;
             if (player.position.z > mapBoundary2) player.position.z = mapBoundary2;
