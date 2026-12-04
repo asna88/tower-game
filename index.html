@@ -458,35 +458,6 @@
                 player.isJumping = false;
             }
 
-            // Vertikal kollision - landa på topp av torn
-            towers.forEach(tower => {
-                const tx = tower.position.x;
-                const ty = tower.position.y;
-                const tz = tower.position.z;
-                const sx = tower.size.x;
-                const sy = tower.size.y / 2;
-                const sz = tower.size.z;
-
-                const px = player.position.x;
-                const py = player.position.y;
-                const pz = player.position.z;
-
-                if (Math.abs(px - tx) < sx && Math.abs(pz - tz) < sz && player.velocity.y <= 0) {
-                    const towerTop = ty + sy;
-                    if (py <= towerTop + 0.1 && py >= towerTop - 1) {
-                        player.position.y = towerTop;
-                        player.velocity.y = 0;
-                        player.onGround = true;
-                    }
-                }
-            });
-
-            // Vägg-gränser - kan inte gå utanför mappen
-            const mapBoundary = 380;
-            if (player.position.x > mapBoundary) player.position.x = mapBoundary;
-            if (player.position.x < -mapBoundary) player.position.x = -mapBoundary;
-            if (player.position.z > mapBoundary) player.position.z = mapBoundary;
-            if (player.position.z < -mapBoundary) player.position.z = -mapBoundary;
 
             // Studsmattorkollision
             bounceMats.forEach(mat => {
