@@ -396,6 +396,26 @@
             player.velocity.x *= 0.95;
             player.velocity.z *= 0.95;
 
+            // Förhindra rörelse genom torn FÖRE positionsuppdatering
+            const newPos = player.position.clone().add(player.velocity);
+            towers.forEach(tower => {
+                const tx = tower.position.x;
+                const ty = tower.position.y;
+                const tz = tower.position.z;
+                const sx = tower.size.x;
+                const sy = tower.size.y / 2;
+                const sz = tower.size.z;
+
+                // Skulle ny position vara inne i torn?
+                if (newPos.y >= ty - sy && newPos.y <= ty + sy) {
+                    if (Math.abs(newPos.x - tx) < sx + 0.5 && Math.abs(newPos.z - tz) < sz + 0.5) {
+                        // Ja - stoppa horisontell rörelse
+                        player.velocity.x = 0;
+                        player.velocity.z = 0;
+                    }
+                }
+            });
+
             // Uppdatera position
             player.position.add(player.velocity);
 
@@ -407,7 +427,7 @@
                 player.isJumping = false;
             }
 
-            // Tornkollision - enkel AABB collision
+            // Vertikal kollision - landa på topp av torn
             towers.forEach(tower => {
                 const tx = tower.position.x;
                 const ty = tower.position.y;
@@ -420,20 +440,9 @@
                 const py = player.position.y;
                 const pz = player.position.z;
 
-                // Är spelaren inom tornets Y-höjd?
-                if (py >= ty - sy && py <= ty + sy) {
-                    // Är spelaren inom tornets X-Z område?
-                    if (Math.abs(px - tx) < sx && Math.abs(pz - tz) < sz) {
-                        // Horisontell kollision - stoppa rörelse
-                        player.velocity.x = 0;
-                        player.velocity.z = 0;
-                    }
-                }
-
-                // Vertikal kollision - landa på topp
                 if (Math.abs(px - tx) < sx && Math.abs(pz - tz) < sz && player.velocity.y <= 0) {
                     const towerTop = ty + sy;
-                    if (py < towerTop + 1 && py >= towerTop - 1) {
+                    if (py <= towerTop + 0.1 && py >= towerTop - 1) {
                         player.position.y = towerTop;
                         player.velocity.y = 0;
                         player.onGround = true;
