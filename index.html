@@ -409,9 +409,9 @@
                 const sz = tower.size.z;
                 const platformTop = tower.platformTop;
 
-                // Landing: VERY loose villkor - fånga längre fall
+                // Landing: EXTREMELY loose villkor - fånga ALL fall
                 if (Math.abs(testPos.x - tx) < sx && Math.abs(testPos.z - tz) < sz) {
-                    if (testPos.y <= platformTop + 1 && testPos.y >= platformTop - 5 && player.velocity.y <= 0) {
+                    if (testPos.y < platformTop + 2 && testPos.y > platformTop - 10 && player.velocity.y <= 0) {
                         shouldLand = true;
                         landingHeight = platformTop;
                     }
@@ -443,8 +443,8 @@
                 }
             });
 
-            // Vägg-gränser - clipp LÅNGT innan väggarna vid ±400
-            const mapBoundary = 320;
+            // Vägg-gränser - clipp MYCKET långt innan väggarna vid ±400
+            const mapBoundary = 250;
             if (testPos.x > mapBoundary) testPos.x = mapBoundary;
             if (testPos.x < -mapBoundary) testPos.x = -mapBoundary;
             if (testPos.z > mapBoundary) testPos.z = mapBoundary;
@@ -453,7 +453,7 @@
             player.position.copy(testPos);
 
             // Extra vägg-clipping för nuvarande position (säkerhet)
-            const mapBoundary2 = 320;
+            const mapBoundary2 = 250;
             if (player.position.x > mapBoundary2) player.position.x = mapBoundary2;
             if (player.position.x < -mapBoundary2) player.position.x = -mapBoundary2;
             if (player.position.z > mapBoundary2) player.position.z = mapBoundary2;
