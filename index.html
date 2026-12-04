@@ -174,7 +174,7 @@
 
             towers.push({
                 position: new THREE.Vector3(x, height / 2, z),
-                size: { x: 8, y: height, z: 8 }
+                size: { x: 7.5, y: height, z: 7.5 }
             });
         }
 
@@ -449,7 +449,7 @@
             });
 
             // Vägg-gränser - kan inte gå utanför mappen
-            const mapBoundary = 395;
+            const mapBoundary = 385;
             if (player.position.x > mapBoundary) player.position.x = mapBoundary;
             if (player.position.x < -mapBoundary) player.position.x = -mapBoundary;
             if (player.position.z > mapBoundary) player.position.z = mapBoundary;
