@@ -43,6 +43,8 @@
         <div id="pos">Pos: 0, 0, 0</div>
         <div style="margin-top: 15px; font-size: 12px; opacity: 0.7;">ESC: Meny</div>
         <div style="margin-top: 5px; font-size: 12px; opacity: 0.7;">ALT: Lås upp mus</div>
+        <div style="margin-top: 10px; font-size: 10px; background: #0f0; color: #000; padding: 5px; border-radius: 3px; cursor: pointer;" onclick="startTests()">TEST MODE (klicka)</div>
+        <div id="test-log" style="margin-top: 10px; font-size: 9px; max-height: 200px; overflow-y: auto; background: rgba(0,0,0,0.5); padding: 5px; display: none;"></div>
     </div>
 
     <div id="menu" style="display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0, 0, 0, 0.9); padding: 40px; border-radius: 15px; border: 3px solid #FFD700; text-align: center; color: white; min-width: 300px; z-index: 1000;">
@@ -355,6 +357,80 @@
 
         // HUD
         const hudPos = document.getElementById('pos');
+        const testLog = document.getElementById('test-log');
+
+        function logTest(msg) {
+            testLog.textContent += msg + '\n';
+            testLog.scrollTop = testLog.scrollHeight;
+            console.log(msg);
+        }
+
+        function startTests() {
+            testLog.style.display = 'block';
+            testLog.textContent = 'TEST MODE STARTED\n\n';
+            logTest('=== WALL CLIPPING TEST ===');
+            logTest('Moving to X=360...');
+
+            let testPhase = 0;
+            let testStartFrame = 0;
+            let results = { wallPass: false, landingPass: false };
+
+            const testAnimateOverride = function() {
+                requestAnimationFrame(testAnimateOverride);
+
+                // TEST 1: Wall clipping (frames 0-60)
+                if (testPhase === 0) {
+                    player.velocity.x = 2;
+                    player.position.add(player.velocity);
+
+                    if (testPhase === 0 && frameCount > 60) {
+                        const wallClipped = player.position.x < 260;
+                        logTest(`Position after movement: X=${player.position.x.toFixed(1)}`);
+                        logTest(`Wall clipping works: ${wallClipped ? '✓ YES' : '✗ NO'}`);
+                        results.wallPass = wallClipped;
+                        testPhase = 1;
+                        testStartFrame = frameCount;
+                    }
+                }
+
+                // TEST 2: Landing (frames 60-120)
+                if (testPhase === 1) {
+                    player.position.set(-40, 50, -30);
+                    player.velocity.y = -1;
+                    player.position.add(player.velocity);
+
+                    if (frameCount > testStartFrame + 60) {
+                        const landedOnTower = Math.abs(player.position.y - 26) < 2;
+                        logTest(`\n=== LANDING TEST ===`);
+                        logTest(`Tower platformTop = 26`);
+                        logTest(`Final position Y: ${player.position.y.toFixed(1)}`);
+                        logTest(`Landed on tower: ${landedOnTower ? '✓ YES' : '✗ NO'}`);
+                        results.landingPass = landedOnTower;
+                        testPhase = 2;
+                    }
+                }
+
+                // TEST 3: Show results
+                if (testPhase === 2) {
+                    logTest(`\n=== RESULTS ===`);
+                    logTest(`Wall clipping: ${results.wallPass ? '✓ PASS' : '✗ FAIL'}`);
+                    logTest(`Landing detection: ${results.landingPass ? '✓ PASS' : '✗ FAIL'}`);
+
+                    if (results.wallPass && results.landingPass) {
+                        logTest(`\n✓ ALL TESTS PASSED!`);
+                    } else {
+                        logTest(`\n✗ TESTS FAILED`);
+                    }
+
+                    testPhase = 3;
+                }
+
+                renderer.render(scene, camera);
+            };
+
+            // Temporarily replace animate
+            testAnimateOverride();
+        }
 
         // Musbelastning för kamera (UTANFÖR game-loop!)
         document.addEventListener('mousemove', (e) => {
