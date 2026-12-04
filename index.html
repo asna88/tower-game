@@ -148,10 +148,7 @@
             walls.push({ x, z, width, depth });
         }
 
-        createWall(0, 560, 800, wallThickness);  // Vägg bak
-        createWall(0, -560, 800, wallThickness); // Vägg fram
-        createWall(560, 0, wallThickness, 800);  // Vägg höger
-        createWall(-560, 0, wallThickness, 800); // Vägg vänster
+        // Väggorna är borttagna - clipping-systemet förhindrar att spelaren går för långt
 
         // Torn
         const towers = [];
