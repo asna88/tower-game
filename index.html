@@ -396,8 +396,8 @@
             player.velocity.x *= 0.95;
             player.velocity.z *= 0.95;
 
-            // Förhindra rörelse genom torn FÖRE positionsuppdatering
-            const newPos = player.position.clone().add(player.velocity);
+            // Tornkollision - clipp position innan uppdatering
+            const testPos = player.position.clone().add(player.velocity);
             towers.forEach(tower => {
                 const tx = tower.position.x;
                 const ty = tower.position.y;
@@ -406,18 +406,25 @@
                 const sy = tower.size.y / 2;
                 const sz = tower.size.z;
 
-                // Skulle ny position vara inne i torn?
-                if (newPos.y >= ty - sy && newPos.y <= ty + sy) {
-                    if (Math.abs(newPos.x - tx) < sx + 0.5 && Math.abs(newPos.z - tz) < sz + 0.5) {
-                        // Ja - stoppa horisontell rörelse
-                        player.velocity.x = 0;
-                        player.velocity.z = 0;
+                // Är spelaren i torn-höjd och inne i torn-området?
+                if (testPos.y >= ty - sy && testPos.y <= ty + sy) {
+                    if (Math.abs(testPos.x - tx) < sx && Math.abs(testPos.z - tz) < sz) {
+                        // Clipp positionen till tornets kant
+                        const dx = Math.abs(testPos.x - tx);
+                        const dz = Math.abs(testPos.z - tz);
+                        if (dx < dz) {
+                            // Närmast på X - clipp X
+                            player.velocity.x = 0;
+                            testPos.x = testPos.x > tx ? tx + sx : tx - sx;
+                        } else {
+                            // Närmast på Z - clipp Z
+                            player.velocity.z = 0;
+                            testPos.z = testPos.z > tz ? tz + sz : tz - sz;
+                        }
                     }
                 }
             });
-
-            // Uppdatera position
-            player.position.add(player.velocity);
+            player.position.copy(testPos);
 
             // Markkollision
             if (player.position.y <= 1.5) {
