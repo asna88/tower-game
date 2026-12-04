@@ -405,19 +405,18 @@
                 const sx = tower.size.x;
                 const sy = tower.size.y / 2;
                 const sz = tower.size.z;
+                const towerTop = ty + sy;
 
-                // Är spelaren i torn-höjd och inne i torn-området?
-                if (testPos.y >= ty - sy && testPos.y <= ty + sy) {
+                // Horisontell kollision - bara om man är INNE i torn (inte på toppen)
+                if (testPos.y < towerTop && testPos.y >= ty - sy) {
                     if (Math.abs(testPos.x - tx) < sx && Math.abs(testPos.z - tz) < sz) {
                         // Clipp positionen till tornets kant
                         const dx = Math.abs(testPos.x - tx);
                         const dz = Math.abs(testPos.z - tz);
                         if (dx < dz) {
-                            // Närmast på X - clipp X
                             player.velocity.x = 0;
                             testPos.x = testPos.x > tx ? tx + sx : tx - sx;
                         } else {
-                            // Närmast på Z - clipp Z
                             player.velocity.z = 0;
                             testPos.z = testPos.z > tz ? tz + sz : tz - sz;
                         }
