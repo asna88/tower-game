@@ -384,17 +384,22 @@
             towers.forEach(tower => {
                 const dx = player.position.x - tower.position.x;
                 const dz = player.position.z - tower.position.z;
+                const towerHalfHeight = tower.size.y / 2;
+                const towerMinY = tower.position.y - towerHalfHeight;
+                const towerMaxY = tower.position.y + towerHalfHeight;
 
-                if (Math.abs(dx) < tower.size.x && Math.abs(dz) < tower.size.z && player.position.y > tower.position.y - 2) {
+                if (Math.abs(dx) < tower.size.x && Math.abs(dz) < tower.size.z) {
                     // Vertikal kollision (topp av torn)
-                    if (player.position.y <= tower.position.y + tower.size.y && player.velocity.y <= 0) {
-                        player.position.y = tower.position.y + tower.size.y;
+                    if (player.position.y <= towerMaxY && player.position.y >= towerMinY && player.velocity.y <= 0) {
+                        player.position.y = towerMaxY;
                         player.velocity.y = 0;
                         player.onGround = true;
                     }
                     // Horisontell kollision (kan inte springa igenom torn)
-                    if (player.position.y > tower.position.y && player.position.y < tower.position.y + tower.size.y) {
-                        if (Math.abs(dx) < Math.abs(dz)) {
+                    if (player.position.y > towerMinY && player.position.y < towerMaxY) {
+                        const distX = Math.abs(dx);
+                        const distZ = Math.abs(dz);
+                        if (distX < distZ) {
                             // Skjut ut från torn på X-axeln
                             player.position.x = player.position.x > tower.position.x ?
                                 tower.position.x + tower.size.x :
@@ -405,8 +410,8 @@
                                 tower.position.z + tower.size.z :
                                 tower.position.z - tower.size.z;
                         }
-                        player.velocity.x *= 0.5;
-                        player.velocity.z *= 0.5;
+                        player.velocity.x *= 0.8;
+                        player.velocity.z *= 0.8;
                     }
                 }
             });
