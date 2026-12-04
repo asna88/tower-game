@@ -131,7 +131,28 @@
         ground.receiveShadow = true;
         scene.add(ground);
 
-        // Väggar är HELT borttagna - bara clipping-systemet
+        // Väggar runt om
+        const wallHeight = 100;
+        const wallThickness = 5;
+        const mapSize = 400;
+        const walls = [];
+
+        function createWall(x, z, width, depth) {
+            const wallGeom = new THREE.BoxGeometry(width, wallHeight, depth);
+            const wallMat = new THREE.MeshPhongMaterial({ color: 0x8B4513, side: THREE.DoubleSide });
+            const wall = new THREE.Mesh(wallGeom, wallMat);
+            wall.position.set(x, wallHeight / 2, z);
+            wall.castShadow = true;
+            wall.receiveShadow = true;
+            wall.frustumCulled = false;
+            scene.add(wall);
+            walls.push({ x, z, width, depth });
+        }
+
+        createWall(0, mapSize, 800, wallThickness);  // Vägg bak
+        createWall(0, -mapSize, 800, wallThickness); // Vägg fram
+        createWall(mapSize, 0, wallThickness, 800);  // Vägg höger
+        createWall(-mapSize, 0, wallThickness, 800); // Vägg vänster
 
         // Torn
         const towers = [];
@@ -404,9 +425,9 @@
                 const tx = tower.position.x;
                 const ty = tower.position.y;
                 const tz = tower.position.z;
-                const sx = tower.size.x;
+                const sx = tower.size.x + 1; // Öka collision-avstånd så man inte klippar in
                 const sy = tower.size.y / 2;
-                const sz = tower.size.z;
+                const sz = tower.size.z + 1;
                 const towerTop = ty + sy;
 
                 if (testPos.y < towerTop && testPos.y >= ty - sy) {
