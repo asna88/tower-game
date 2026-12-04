@@ -396,8 +396,11 @@
             player.velocity.x *= 0.95;
             player.velocity.z *= 0.95;
 
-            // Tornkollision - clipp position innan uppdatering
+            // Tornkollision + landing - clipp position innan uppdatering
             const testPos = player.position.clone().add(player.velocity);
+            let shouldLand = false;
+            let landingHeight = 0;
+
             towers.forEach(tower => {
                 const tx = tower.position.x;
                 const ty = tower.position.y;
@@ -407,10 +410,17 @@
                 const sz = tower.size.z;
                 const towerTop = ty + sy;
 
+                // Checka landing på topp FÖRE rörelse
+                if (Math.abs(testPos.x - tx) < sx && Math.abs(testPos.z - tz) < sz) {
+                    if (testPos.y <= towerTop && testPos.y > towerTop - 2 && player.velocity.y <= 0) {
+                        shouldLand = true;
+                        landingHeight = towerTop;
+                    }
+                }
+
                 // Horisontell kollision - bara om man är INNE i torn (inte på toppen)
                 if (testPos.y < towerTop && testPos.y >= ty - sy) {
                     if (Math.abs(testPos.x - tx) < sx && Math.abs(testPos.z - tz) < sz) {
-                        // Clipp positionen till tornets kant
                         const dx = Math.abs(testPos.x - tx);
                         const dz = Math.abs(testPos.z - tz);
                         if (dx < dz) {
@@ -423,7 +433,22 @@
                     }
                 }
             });
+
+            // Vägg-gränser - clipp innan uppdatering
+            const mapBoundary = 370;
+            if (testPos.x > mapBoundary) testPos.x = mapBoundary;
+            if (testPos.x < -mapBoundary) testPos.x = -mapBoundary;
+            if (testPos.z > mapBoundary) testPos.z = mapBoundary;
+            if (testPos.z < -mapBoundary) testPos.z = -mapBoundary;
+
             player.position.copy(testPos);
+
+            // Landing på torn
+            if (shouldLand) {
+                player.position.y = landingHeight;
+                player.velocity.y = 0;
+                player.onGround = true;
+            }
 
             // Markkollision
             if (player.position.y <= 1.5) {
