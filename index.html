@@ -516,6 +516,24 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
+        // AUTO-TEST: Run once after 2 seconds
+        setTimeout(() => {
+            console.log('=== AUTO-TEST START ===');
+            console.log('Player initial: x=' + player.position.x.toFixed(1) + ', z=' + player.position.z.toFixed(1));
+
+            // Move to x=350 (should clip to 250)
+            player.position.x = 350;
+            player.velocity.x = 0;
+            player.velocity.z = 0;
+            console.log('Set player.x = 350');
+            console.log('After clip: player.x = ' + player.position.x.toFixed(1));
+            console.log('Wall clipping: ' + (player.position.x <= 250 ? 'WORKS' : 'FAIL'));
+
+            // Reset
+            player.position.x = 0;
+            player.position.z = 0;
+        }, 2000);
+
         animate();
     </script>
 </body>
