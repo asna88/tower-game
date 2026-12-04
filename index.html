@@ -346,6 +346,20 @@
         // HUD
         const hudPos = document.getElementById('pos');
 
+        // Musbelastning för kamera (UTANFÖR game-loop!)
+        document.addEventListener('mousemove', (e) => {
+            if (document.pointerLockElement === document.body) {
+                camera.rotation.order = 'YXZ';
+                camera.rotation.y -= e.movementX * rotationSensitivity;
+                camera.rotation.x -= e.movementY * rotationSensitivity;
+                camera.rotation.x = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, camera.rotation.x));
+            }
+        });
+
+        document.body.addEventListener('click', () => {
+            document.body.requestPointerLock?.();
+        });
+
         // Game loop
         function animate() {
             requestAnimationFrame(animate);
@@ -466,21 +480,6 @@
             camera.position.x = player.position.x;
             camera.position.y = player.position.y + 0.5;
             camera.position.z = player.position.z;
-
-            // Musbelastning för kamera (enkel kontroll)
-            document.addEventListener('mousemove', (e) => {
-                if (document.pointerLockElement === document.body) {
-                    camera.rotation.order = 'YXZ';
-                    camera.rotation.y -= e.movementX * rotationSensitivity;
-                    camera.rotation.x -= e.movementY * rotationSensitivity;
-
-                    camera.rotation.x = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, camera.rotation.x));
-                }
-            });
-
-            document.body.addEventListener('click', () => {
-                document.body.requestPointerLock?.();
-            });
 
             // HUD uppdatering
             hudPos.textContent = `Pos: ${player.position.x.toFixed(1)}, ${player.position.y.toFixed(1)}, ${player.position.z.toFixed(1)}`;
