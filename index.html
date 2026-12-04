@@ -195,7 +195,7 @@
                 mesh,
                 position: new THREE.Vector3(x, 1, z),
                 size: { x: 6, y: 0.5, z: 6 },
-                bounceForce: 0.5
+                bounceForce: 0.2
             });
         }
 
@@ -324,8 +324,9 @@
             if (keys['a']) player.velocity.add(right.multiplyScalar(-moveSpeed));
             if (keys['d']) player.velocity.add(right.multiplyScalar(moveSpeed));
 
-            // Gravitation
+            // Gravitation & damping
             player.velocity.y -= 0.015;
+            player.velocity.y *= 0.98;  // Y-damping för att förhindra oändlig höjd
             player.velocity.x *= 0.95;
             player.velocity.z *= 0.95;
 
