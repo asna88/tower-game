@@ -144,21 +144,13 @@
             scene.add(wall);
         }
 
-        function addWall(x, z, width, depth) {
-            createWall(x, z, width, depth);
-            walls.push({ x, z, width, depth });
-        }
-
-        addWall(0, mapSize, 800, wallThickness);  // Vägg bak
-        addWall(0, -mapSize, 800, wallThickness); // Vägg fram
-        addWall(mapSize, 0, wallThickness, 800);  // Vägg höger
-        addWall(-mapSize, 0, wallThickness, 800); // Vägg vänster
+        createWall(0, mapSize, 800, wallThickness);  // Vägg bak
+        createWall(0, -mapSize, 800, wallThickness); // Vägg fram
+        createWall(mapSize, 0, wallThickness, 800);  // Vägg höger
+        createWall(-mapSize, 0, wallThickness, 800); // Vägg vänster
 
         // Torn
         const towers = [];
-
-        // Vägg-data för kollision
-        const walls = [];
 
         function createTower(x, z, height, color) {
             const geom = new THREE.BoxGeometry(15, height, 15);
@@ -437,38 +429,6 @@
                         player.position.y = towerMaxY;
                         player.velocity.y = 0;
                         player.onGround = true;
-                    }
-                }
-            });
-
-            // Vägg-kollision
-            walls.forEach(wall => {
-                const wallHalfWidth = wall.width / 2;
-                const wallHalfDepth = wall.depth / 2;
-                const playerRadius = 0.5;
-
-                const dx = player.position.x - wall.x;
-                const dz = player.position.z - wall.z;
-
-                // Checka om spelaren är inom väggområdet
-                if (Math.abs(dx) < wallHalfWidth + playerRadius && Math.abs(dz) < wallHalfDepth + playerRadius) {
-                    // Skjut ut från vägg
-                    if (Math.abs(dx) < Math.abs(dz)) {
-                        // Vägg går i Z-riktning, skjut på X
-                        if (dx > 0) {
-                            player.position.x = wall.x + wallHalfWidth + playerRadius;
-                        } else {
-                            player.position.x = wall.x - wallHalfWidth - playerRadius;
-                        }
-                        player.velocity.x = 0;
-                    } else {
-                        // Vägg går i X-riktning, skjut på Z
-                        if (dz > 0) {
-                            player.position.z = wall.z + wallHalfDepth + playerRadius;
-                        } else {
-                            player.position.z = wall.z - wallHalfDepth - playerRadius;
-                        }
-                        player.velocity.z = 0;
                     }
                 }
             });
