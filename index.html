@@ -380,40 +380,55 @@
                 player.isJumping = false;
             }
 
-            // Tornkollision
+            // Tornkollision - massiva torn med hårt boundary
             towers.forEach(tower => {
-                const dx = player.position.x - tower.position.x;
-                const dz = player.position.z - tower.position.z;
                 const towerHalfHeight = tower.size.y / 2;
                 const towerMinY = tower.position.y - towerHalfHeight;
                 const towerMaxY = tower.position.y + towerHalfHeight;
+                const playerRadius = 0.5;
 
+                const dx = player.position.x - tower.position.x;
+                const dz = player.position.z - tower.position.z;
+
+                const towerRadiusX = tower.size.x + playerRadius;
+                const towerRadiusZ = tower.size.z + playerRadius;
+
+                // Checka horisontell kollision
+                if (player.position.y > towerMinY - 1 && player.position.y < towerMaxY) {
+                    // Hårt boundary - ingen kan forcera sig igenom
+                    // Collision på X-axeln
+                    if (Math.abs(dz) < towerRadiusZ) {
+                        if (dx > -towerRadiusX && dx < towerRadiusX) {
+                            if (dx > 0) {
+                                player.position.x = tower.position.x + towerRadiusX;
+                                player.velocity.x = 0;
+                            } else {
+                                player.position.x = tower.position.x - towerRadiusX;
+                                player.velocity.x = 0;
+                            }
+                        }
+                    }
+
+                    // Collision på Z-axeln
+                    if (Math.abs(dx) < towerRadiusX) {
+                        if (dz > -towerRadiusZ && dz < towerRadiusZ) {
+                            if (dz > 0) {
+                                player.position.z = tower.position.z + towerRadiusZ;
+                                player.velocity.z = 0;
+                            } else {
+                                player.position.z = tower.position.z - towerRadiusZ;
+                                player.velocity.z = 0;
+                            }
+                        }
+                    }
+                }
+
+                // Vertikal kollision (topp av torn)
                 if (Math.abs(dx) < tower.size.x && Math.abs(dz) < tower.size.z) {
-                    // Vertikal kollision (topp av torn)
                     if (player.position.y <= towerMaxY && player.position.y >= towerMinY && player.velocity.y <= 0) {
                         player.position.y = towerMaxY;
                         player.velocity.y = 0;
                         player.onGround = true;
-                    }
-                    // Horisontell kollision (massiva torn - kan inte springa igenom)
-                    if (player.position.y > towerMinY && player.position.y < towerMaxY) {
-                        const distX = Math.abs(dx);
-                        const distZ = Math.abs(dz);
-                        const pushDistance = 1.5;
-
-                        if (distX < distZ) {
-                            // Skjut ut från torn på X-axeln
-                            player.position.x = player.position.x > tower.position.x ?
-                                tower.position.x + tower.size.x + pushDistance :
-                                tower.position.x - tower.size.x - pushDistance;
-                            player.velocity.x = 0;
-                        } else {
-                            // Skjut ut från torn på Z-axeln
-                            player.position.z = player.position.z > tower.position.z ?
-                                tower.position.z + tower.size.z + pushDistance :
-                                tower.position.z - tower.size.z - pushDistance;
-                            player.velocity.z = 0;
-                        }
                     }
                 }
             });
