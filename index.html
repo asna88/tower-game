@@ -434,8 +434,8 @@
                 }
             });
 
-            // Vägg-gränser - clipp innan uppdatering
-            const mapBoundary = 370;
+            // Vägg-gränser - clipp innan uppdatering (långt innan väggarna vid ±400)
+            const mapBoundary = 350;
             if (testPos.x > mapBoundary) testPos.x = mapBoundary;
             if (testPos.x < -mapBoundary) testPos.x = -mapBoundary;
             if (testPos.z > mapBoundary) testPos.z = mapBoundary;
