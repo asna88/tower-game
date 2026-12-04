@@ -504,7 +504,8 @@
             // HUD uppdatering med DEBUG-INFO
             const debugWall = player.position.x > 240 || player.position.x < -240 ? '⚠ NEAR WALL' : '';
             const debugTower = shouldLand ? '✓ LANDING' : '';
-            hudPos.textContent = `Pos: ${player.position.x.toFixed(1)}, ${player.position.y.toFixed(1)}, ${player.position.z.toFixed(1)} | ${debugWall} ${debugTower}`;
+            const debugTowerClip = Math.abs(player.position.x) > 250 || Math.abs(player.position.z) > 250 ? '✗ WALL BREACH' : '';
+            hudPos.textContent = `Pos: ${player.position.x.toFixed(1)}, ${player.position.y.toFixed(1)}, ${player.position.z.toFixed(1)} | ${debugWall} ${debugTower} ${debugTowerClip}`;
 
             renderer.render(scene, camera);
         }
